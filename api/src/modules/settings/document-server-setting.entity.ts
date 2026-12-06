@@ -10,6 +10,7 @@ export const documentServerSettings = sqliteTable('document_server_settings', {
   url: text().notNull(),
   internalUrl: text(),
   callbackUrl: text(),
+  /** Sealed (`SecretBox`): never in the clear. */
   secret: text().notNull(),
   /** The administrator who set it last (the core's account id), or `environment`. */
   updatedBy: text().notNull(),

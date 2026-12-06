@@ -4,6 +4,8 @@ import {
   type OfficeEditor,
 } from '@ismou-workspace/office-contracts';
 import { describe, expect, it } from 'vitest';
+import { documentServerSettings } from '../../../src/modules/settings/document-server-setting.entity';
+import { createDocumentServerSettingRepository } from '../../../src/modules/settings/document-server-setting.repository';
 import {
   ADA,
   CALLBACK_URL,
@@ -36,6 +38,20 @@ function setup({ documentServer = false } = {}) {
 }
 
 describe("Office's document server", () => {
+  it('keeps its secret sealed, and seals the one an earlier version kept in the clear', async () => {
+    const { test, administrator, call } = setup();
+    await call(administrator, 'PUT', { url: DOCUMENT_SERVER_URL, secret: SECRET });
+    const stored = () => test.database.select().from(documentServerSettings).get()?.secret;
+    expect(stored()).toMatch(/^v1\./);
+    expect(stored()).not.toContain(SECRET);
+
+    test.database.update(documentServerSettings).set({ secret: NEW_SECRET }).run();
+    const settings = createDocumentServerSettingRepository(test.database, test.secrets);
+    settings.sealCleartext();
+    expect(stored()).toMatch(/^v1\./);
+    expect(settings.find()?.secret).toBe(NEW_SECRET);
+  });
+
   it('is none at first: nothing opens', async () => {
     const { test, administrator, call, settings } = setup();
     expect(await settings(await call(administrator))).toEqual({

@@ -18,7 +18,12 @@ import {
   DRIVE_ITEM_TYPE_ID,
   type DriveItem,
 } from '@ismou-workspace/drive-contracts';
-import { IN_MEMORY_DATABASE, sha256 } from '@ismou-workspace/server-kit';
+import {
+  createSecretBox,
+  IN_MEMORY_DATABASE,
+  loadSecretKey,
+  sha256,
+} from '@ismou-workspace/server-kit';
 import { eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { jwtVerify, SignJWT } from 'jose';
@@ -262,7 +267,8 @@ export function createOfficeTestApp({
     return documentServer.fetch(new Request(input, init));
   }) as typeof fetch;
 
-  app = createOfficeApp({ database, config, fetch: core.fetch, documentServerFetch });
+  const secrets = createSecretBox(loadSecretKey({ databasePath: IN_MEMORY_DATABASE }));
+  app = createOfficeApp({ database, config, secrets, fetch: core.fetch, documentServerFetch });
 
   /**
    * Ada's session cookie, the app granted those permissions, her language that one, an
@@ -328,6 +334,7 @@ export function createOfficeTestApp({
     core,
     state,
     database,
+    secrets,
     signedIn,
     post,
     preview,

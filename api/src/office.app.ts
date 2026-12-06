@@ -1,7 +1,12 @@
 import { createPlatform, type PlatformConfig } from '@ismou-workspace/app-server';
 import { DRIVE_ITEM_ACTIONS, DRIVE_ITEM_TYPE_ID } from '@ismou-workspace/drive-contracts';
 import { DOCUMENT_SERVER_PATH_PREFIX } from '@ismou-workspace/office-contracts';
-import { createApiApp, createSilentLogger, type Logger } from '@ismou-workspace/server-kit';
+import {
+  createApiApp,
+  createSilentLogger,
+  type Logger,
+  type SecretBox,
+} from '@ismou-workspace/server-kit';
 import { appFaviconSvg } from '@ismou-workspace/ui/brand';
 import type { OfficeDatabase } from './database/office-database';
 import { createDocumentRoutes } from './modules/documents/document.routes';
@@ -21,6 +26,8 @@ import { officeManifest } from './office.manifest';
 export interface OfficeAppOptions {
   database: OfficeDatabase;
   config: OfficeConfig;
+  /** Seals the Document Server's secret in the database, under Office's key (`loadSecretKey`). */
+  secrets: SecretBox;
   /** Logs every request and platform failures. Without one (tests), nothing is logged. */
   logger?: Logger;
   /** Outbound HTTP to the core (tests). Defaults to the global `fetch`. */
@@ -52,12 +59,15 @@ export function officePlatformConfig(
 export function createOfficeApp({
   database,
   config,
+  secrets,
   logger,
   fetch,
   documentServerFetch,
 }: OfficeAppOptions) {
+  const settings = createDocumentServerSettingRepository(database, secrets);
+  settings.sealCleartext();
   const settingsService = createDocumentServerSettingsService({
-    settings: createDocumentServerSettingRepository(database),
+    settings,
     officeUrl: config.publicUrl,
   });
   settingsService.seed(config.documentServerSeed);

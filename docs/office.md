@@ -60,7 +60,7 @@ Office creates no file: the drive does, asking a name and copying the template o
 
 ## Settings
 
-The Document Server is set by administrators of the platform's apps (`ismou_app_administrator`, `requireAdministrator`) in Office › Settings (`OFFICE_API_PATHS.documentServerSettings`, kept in `document_server_settings`). Until one is set, opening a file answers `503`, saying so. Saved, the secret never comes back: administrators see its last 4 characters, and saving without one keeps it.
+The Document Server is set by administrators of the platform's apps (`ismou_app_administrator`, `requireAdministrator`) in Office › Settings (`OFFICE_API_PATHS.documentServerSettings`, kept in `document_server_settings`). Until one is set, opening a file answers `503`, saying so. The secret is sealed in the database ([Credentials](https://github.com/ismou-workspace/sdk/blob/main/docs/conventions/credentials.md)), under Office's key: a file beside the database (`<DATABASE_PATH>.key`), unless `SECRET_KEY` gives it; what earlier versions kept in the clear is sealed at the start. Saved, the secret never comes back: administrators see its last 4 characters, and saving without one keeps it.
 
 | Setting                                   | What                                                                                                                                                    |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |

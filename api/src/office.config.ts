@@ -5,6 +5,7 @@ import {
   originVariable,
   parseEnvironment,
   portVariable,
+  secretKeyVariable,
   webRootVariable,
 } from '@ismou-workspace/server-kit';
 import { z } from 'zod';
@@ -53,6 +54,8 @@ const OfficeEnvironmentSchema = z.object({
   /** Office as the Document Server reaches it (files, callbacks); `PUBLIC_URL` by default. */
   ONLYOFFICE_CALLBACK_URL: optionalBaseUrlVariable(),
   DATABASE_PATH: z.string().min(1).default('./data/office.db'),
+  /** The key sealing the Document Server's secret in the database; by default, a file beside it. */
+  SECRET_KEY: secretKeyVariable(),
   WEB_ROOT: webRootVariable(resolve(import.meta.dirname, '../../web/dist')),
   MIGRATIONS_FOLDER: z
     .string()
@@ -83,6 +86,7 @@ export function loadOfficeConfig(environment = process.env) {
           } satisfies DocumentServerSeed)
         : undefined,
     databasePath: variables.DATABASE_PATH,
+    secretKey: variables.SECRET_KEY,
     webRoot: variables.WEB_ROOT,
     migrationsFolder: variables.MIGRATIONS_FOLDER,
     templatesFolder: variables.TEMPLATES_FOLDER,
