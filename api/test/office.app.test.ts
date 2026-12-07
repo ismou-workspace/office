@@ -59,7 +59,8 @@ describe('Office', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('image/svg+xml; charset=utf-8');
-    expect(response.headers.get('cache-control')).toBe('public, max-age=86400');
+    expect(response.headers.get('cache-control')).toBe('public, no-cache');
+    expect(response.headers.get('etag')).toBeTruthy();
     expect(response.headers.get('cross-origin-resource-policy')).toBe('cross-origin');
     expect(await response.text()).toBe(kindIconSvg('spreadsheet'));
     expect((await app.request(kindIconPath('folder'))).status).toBe(404);

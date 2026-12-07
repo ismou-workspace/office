@@ -23,7 +23,7 @@ and handles (`handles`):
 | `open`    | document, spreadsheet, presentation, pdf, markdown, diagram | its web client |
 | `preview` | document, spreadsheet, presentation, pdf, markdown, diagram | its server     |
 
-The icons are served at `/icons/<kind>.svg` (public, cacheable, cross-origin): a rounded tile of the kind's colour with a white glyph (`kindIconSvg`, `@ismou-workspace/ui/brand/kind-icons`).
+The icons are served at `/icons/<kind>.svg` (public, cross-origin, revalidated on each use: `createSvgImageRoutes`, so a release's redrawn icons show at once): a rounded tile of the kind's colour with a white glyph (`kindIconSvg`, `@ismou-workspace/ui/brand/kind-icons`).
 
 ## Opening a file
 
