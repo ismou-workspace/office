@@ -1,4 +1,4 @@
-import { AppAccountMenu, AppLauncher, useAppSession } from '@ismou-workspace/app-react';
+import { AppAccountMenu, useAppSession, useLauncherApps } from '@ismou-workspace/app-react';
 import { AppFrame, AppIcon, SidebarNav, SidebarNavItem } from '@ismou-workspace/ui';
 import { FileTextIcon, GearSixIcon } from '@phosphor-icons/react';
 import { Link, Outlet, useMatch } from 'react-router';
@@ -9,6 +9,7 @@ import { useMessages } from '../../translations';
 export function OfficeLayout() {
   const t = useMessages().layout;
   const { administrator } = useAppSession();
+  const apps = useLauncherApps();
   const inSettings = useMatch(OFFICE_WEB_PATHS.settings) !== null;
   return (
     <AppFrame
@@ -27,7 +28,7 @@ export function OfficeLayout() {
           )}
         </SidebarNav>
       }
-      actions={<AppLauncher />}
+      apps={apps}
       account={<AppAccountMenu />}
     >
       <Outlet />
