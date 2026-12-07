@@ -37,7 +37,7 @@ The Git Bash shell can't run pnpm (its PATH points at the wrong Node): use it fo
 
 - Biome also formats Markdown: run `pnpm format` before `pnpm lint`, docs included.
 - Apps never know each other: other apps' entities come through the core. An app may use the entity types another publishes (`@ismou-workspace/<app>-contracts`).
-- The platform's packages come from npm (`@ismou-workspace/*`, versions in `pnpm-workspace.yaml`'s catalog): a change to them goes to the SDK first, is released, then bumped here.
+- The platform's packages come from npm (`@ismou-workspace/*`, versions in `pnpm-workspace.yaml`'s catalog): a change to them goes to the SDK first and is released. `.github/workflows/sdk-refresh.yml` takes releases within the catalog's ranges by itself, hourly, and releases the result as a patch version (calling `release.yml`: a tag pushed with `GITHUB_TOKEN` triggers no workflow); a release out of a range is bumped in the catalog by hand.
 - Office edits with an ONLYOFFICE Document Server: `docker compose up -d documentserver` (port 8080), whose secret `api/.env.development` names; Office starts with it, administrators change it in Office › Settings.
 - Releasing: set the version in `ismou-app.json`, commit, then tag it (`v0.2.0`) and push the tag (see `README.md`).
 - The GitHub remotes are SHA-256 repositories: a fresh clone is fine, but a repository created with `git init` must use `--object-format=sha256` to push there.
