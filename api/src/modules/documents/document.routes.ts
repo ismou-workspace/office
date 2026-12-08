@@ -6,18 +6,12 @@ import {
 } from '@ismou-workspace/office-contracts';
 import { validate } from '@ismou-workspace/server-kit';
 import { Hono } from 'hono';
-import { HTTPException } from 'hono/http-exception';
 import type { DocumentService } from './document.service';
 
 /**
  * The app session of the request: editing calls the core for the account, which a native
  * client's app token can't do.
  */
-function required<Session>(session: Session | undefined): Session {
-  if (!session) throw new HTTPException(401, { message: 'Open documents from the web client.' });
-  return session;
-}
-
 export interface DocumentRoutesOptions {
   documentService: DocumentService;
   requirePermissions: RequirePermissions;
@@ -36,7 +30,7 @@ export function createDocumentRoutes({
       async (context) => {
         context.header('Cache-Control', 'no-store');
         const editor = await documentService.open(
-          required(context.get('appSession')),
+          context.get('appSession'),
           context.req.valid('json'),
         );
         return context.json(editor satisfies OfficeEditor);
@@ -46,10 +40,7 @@ export function createDocumentRoutes({
       OFFICE_API_PATHS.sessionRenewal,
       requirePermissions('drive.item:read'),
       async (context) => {
-        await documentService.renew(
-          required(context.get('appSession')),
-          context.req.param('session'),
-        );
+        await documentService.renew(context.get('appSession'), context.req.param('session'));
         return context.body(null, 204);
       },
     );
