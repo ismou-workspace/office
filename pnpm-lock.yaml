@@ -19,8 +19,8 @@ catalogs:
       specifier: ^0.8.2
       version: 0.8.2
     '@ismou-workspace/drive-contracts':
-      specifier: ^0.1.3
-      version: 0.1.3
+      specifier: ^0.8.0
+      version: 0.8.0
     '@ismou-workspace/server-kit':
       specifier: ^0.6.3
       version: 0.6.3
@@ -133,7 +133,7 @@ importers:
         version: 0.8.2
       '@ismou-workspace/drive-contracts':
         specifier: 'catalog:'
-        version: 0.1.3
+        version: 0.8.0
       '@ismou-workspace/office-contracts':
         specifier: workspace:^
         version: link:../contracts
@@ -207,7 +207,7 @@ importers:
         version: 0.8.2
       '@ismou-workspace/drive-contracts':
         specifier: 'catalog:'
-        version: 0.1.3
+        version: 0.8.0
       '@ismou-workspace/office-contracts':
         specifier: workspace:^
         version: link:../contracts
@@ -1081,14 +1081,11 @@ packages:
   '@ismou-workspace/app-server@0.6.4':
     resolution: {integrity: sha512-Ov09v/8JtuaQ9vZDxbE/HBcyE8ofW5tUKI4fWUlKW8HQXuP2dWC0qw5RXJPFkpfqXRgFA9i2vsD/idRdK9OhZg==}
 
-  '@ismou-workspace/contracts@0.1.11':
-    resolution: {integrity: sha512-UKibD0qcmp/DWTmd5ekUR1NWQtvcJ5HGXBqI8oWmMidTJC6oTuiNvI95saSmDU6USoSNlSdlXka4IfovY2/Oxg==}
-
   '@ismou-workspace/contracts@0.8.2':
     resolution: {integrity: sha512-XuebRM8SId3lkRvrYDHQ7TwEAd7cbJZAbPlSJ56IBPjVptHGkLUzyakmJ9xI1rb4IjHsfm82qQJnChh7er1ayQ==}
 
-  '@ismou-workspace/drive-contracts@0.1.3':
-    resolution: {integrity: sha512-Htf2XfnWJy+AIuUP+Kg2JU+3CyR0o15ci/DiWFkNyUK+YqdzB8B3W7DXriInp2lu6Mfi6KMX+525t6H9Jdw+oQ==}
+  '@ismou-workspace/drive-contracts@0.8.0':
+    resolution: {integrity: sha512-ZrU7yyGMKsHIEEK4Zbrl0oTVndZS0GyQNM+pOja0A4wNhqyNPC9Bred2BaWNJImrARVtrMM5XFpmZe4mtOzfag==}
 
   '@ismou-workspace/server-kit@0.6.3':
     resolution: {integrity: sha512-MwEvPq6ziJ095J1G8DSCKCU4pQL66sfOB7FPtUieOrkCPz/dkeybjlS4J0W+jtlX9rvqb2uUUVINXDJGmGfFhw==}
@@ -4475,17 +4472,13 @@ snapshots:
       - sql.js
       - sqlite3
 
-  '@ismou-workspace/contracts@0.1.11':
-    dependencies:
-      zod: 4.6.7
-
   '@ismou-workspace/contracts@0.8.2':
     dependencies:
       zod: 4.6.7
 
-  '@ismou-workspace/drive-contracts@0.1.3':
+  '@ismou-workspace/drive-contracts@0.8.0':
     dependencies:
-      '@ismou-workspace/contracts': 0.1.11
+      '@ismou-workspace/contracts': 0.8.2
       zod: 4.6.7
 
   '@ismou-workspace/server-kit@0.6.3(@types/node@26.6.11)':
