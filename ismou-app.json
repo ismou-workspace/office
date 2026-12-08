@@ -2,7 +2,7 @@
   "id": "office",
   "name": "Office",
   "description": "Documents, spreadsheets and presentations, edited in the browser.",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "icon": "icon.svg",
   "runtime": 1,
   "bundle": {
