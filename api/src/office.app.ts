@@ -64,19 +64,8 @@ export function createOfficeApp({
   fetch,
   documentServerFetch,
 }: OfficeAppOptions) {
-  const settings = createDocumentServerSettingRepository(database, secrets);
-  settings.sealCleartext();
-  const settingsService = createDocumentServerSettingsService({
-    settings,
-    officeUrl: config.publicUrl,
-  });
-  settingsService.seed(config.documentServerSeed);
-  const documentServer = createDocumentServerClient({
-    config: settingsService.config,
-    fetch: documentServerFetch,
-  });
-  // The platform takes the handlers, while the service takes the platform's core client: the
-  // handlers reach the service once calls come in.
+  // The platform takes the handlers, while the services take the platform's core client and
+  // changes: the handlers reach the document service once calls come in.
   const platform = createPlatform({
     database,
     config: officePlatformConfig(config, fetch),
@@ -87,6 +76,18 @@ export function createOfficeApp({
         [DRIVE_ITEM_ACTIONS.preview]: (call) => documentService.preview(call),
       },
     },
+  });
+  const settings = createDocumentServerSettingRepository(database, secrets);
+  settings.sealCleartext();
+  const settingsService = createDocumentServerSettingsService({
+    settings,
+    officeUrl: config.publicUrl,
+    changes: platform.changes,
+  });
+  settingsService.seed(config.documentServerSeed);
+  const documentServer = createDocumentServerClient({
+    config: settingsService.config,
+    fetch: documentServerFetch,
   });
   const documentService = createDocumentService({
     sessions: createOfficeSessionRepository(database),

@@ -315,6 +315,17 @@ describe('the Document Server saving a file', () => {
     expect(configOf((await open(test)).editor).document.key).not.toBe(config.document.key);
   });
 
+  it('reports no change itself: the file’s provider reports the version saved through it', async () => {
+    const test = createOfficeTestApp();
+    await test.core.clearChanges();
+    const config = configOf((await open(test)).editor);
+
+    await callback(test, sessionOf(config.document.url), { key: config.document.key, ...saved });
+
+    expect(test.state.replaced).toHaveLength(1);
+    expect(await test.core.changes()).toEqual([]);
+  });
+
   it('keeps the document open across a force save, so that latecomers join it', async () => {
     const test = createOfficeTestApp();
     const config = configOf((await open(test)).editor);

@@ -58,6 +58,14 @@ Office creates no file: the drive does, asking a name and copying the template o
 
 `preview` is a server action: the core calls Office with a grant on the file (`HandledActionCall`). Office reads the file's envelope with the grant, opens a short session for the Document Server to read it, and asks the Conversion API (`POST <its address for Office's server>/converter`, signed) for a PNG of the first page (512 pixels at most); it answers that picture. A Document Server that can't be reached, takes over a minute, or fails is a `502` saying so.
 
+## Live updates
+
+Pages refresh by themselves when what they show changes elsewhere (see the platform's [Live updates](https://github.com/ismou-workspace/sdk/blob/main/docs/architecture/live-updates.md)). Office provides no entity: a version it saves goes through the core to the file's provider (`replace-content`, a write), whose routes report it; its sessions and previews are shown nowhere. It reports:
+
+- the topic `document-server` (`OFFICE_TOPICS`, the root of the settings page's query), for every account, when the Document Server is set, removed, or set by the environment at the start.
+
+The open page's query is the file's (`['entities', 'drive.item', 'open', …]`) and never runs again by itself (`staleTime: 'static'`): the Document Server keeps the editor up to date, and another session would remount it.
+
 ## Settings
 
 The Document Server is set by administrators of the platform's apps (`ismou_app_administrator`, `requireAdministrator`) in Office › Settings (`OFFICE_API_PATHS.documentServerSettings`, kept in `document_server_settings`). Until one is set, opening a file answers `503`, saying so. The secret is sealed in the database ([Credentials](https://github.com/ismou-workspace/sdk/blob/main/docs/conventions/credentials.md)), under Office's key: a file beside the database (`<DATABASE_PATH>.key`), unless `SECRET_KEY` gives it; what earlier versions kept in the clear is sealed at the start. Saved, the secret never comes back: administrators see its last 4 characters, and saving without one keeps it.

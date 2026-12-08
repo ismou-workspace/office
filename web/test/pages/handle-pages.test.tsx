@@ -1,4 +1,5 @@
 import { fillPath, formatHandleQuery } from '@ismou-workspace/contracts';
+import { DRIVE_ITEM_TYPE_ID } from '@ismou-workspace/drive-contracts';
 import {
   EDITOR_SESSION_RENEWAL_MS,
   OFFICE_API_PATHS,
@@ -69,10 +70,10 @@ const json =
   () =>
     new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
-function renderAt(path: string) {
+function renderAt(path: string, queryClient = createQueryClient()) {
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
   render(
-    <QueryClientProvider client={createQueryClient()}>
+    <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
@@ -164,6 +165,27 @@ describe('the open page', () => {
     renderAt(`${OFFICE_WEB_PATHS.open}?${formatHandleQuery({ ...REPORT, id: 'other' })}`);
     await waitFor(() => expect(calls).toHaveLength(2));
     expect(calls[1]?.body).toMatchObject({ referrer: null });
+  });
+
+  it('keys its opening under the file’s type, and opens it once whatever changes', async () => {
+    const editors = stubDocsApi();
+    const calls = stubApi({ [OFFICE_API_PATHS.documents]: json(EDITOR) });
+    const queryClient = createQueryClient();
+
+    renderAt(`${OFFICE_WEB_PATHS.open}?${formatHandleQuery(REPORT)}`, queryClient);
+    await waitFor(() => expect(editors).toHaveLength(1));
+
+    const keys = queryClient
+      .getQueryCache()
+      .findAll({ queryKey: ['entities', DRIVE_ITEM_TYPE_ID] });
+    expect(keys.map(({ queryKey }) => queryKey)).toEqual([
+      ['entities', DRIVE_ITEM_TYPE_ID, 'open', 'drive', 'ada', 'report', null, null],
+    ]);
+    // A live notice on files, or a reset: the editor stays as it is, its session too.
+    await act(() => queryClient.invalidateQueries({ queryKey: ['entities', DRIVE_ITEM_TYPE_ID] }));
+    await act(() => queryClient.invalidateQueries());
+    expect(calls).toHaveLength(1);
+    expect(editors).toHaveLength(1);
   });
 
   it('renews its session while the editor is open, and stops once the page goes', async () => {

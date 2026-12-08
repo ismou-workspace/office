@@ -1,3 +1,4 @@
+import { OFFICE_TOPICS } from '@ismou-workspace/office-contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   fetchDocumentServerSettings,
@@ -5,7 +6,8 @@ import {
   saveDocumentServer,
 } from '../../api/settings.api';
 
-const DOCUMENT_SERVER_QUERY_KEY = ['document-server'] as const;
+/** Its topic: the server reports it when an administrator changes it, wherever. */
+export const DOCUMENT_SERVER_QUERY_KEY = [OFFICE_TOPICS.documentServer] as const;
 
 /** The Document Server Office uses, as administrators see it (the secret's end only). */
 export function useDocumentServer() {

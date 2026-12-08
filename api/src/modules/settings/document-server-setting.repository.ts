@@ -53,11 +53,13 @@ export function createDocumentServerSettingRepository(
         .run();
     },
 
-    delete(): void {
-      database
+    /** Forgets the Document Server; whether there was one. */
+    delete(): boolean {
+      const { changes } = database
         .delete(documentServerSettings)
         .where(eq(documentServerSettings.id, DOCUMENT_SERVER_ROW))
         .run();
+      return changes > 0;
     },
 
     /** Seals the secret earlier versions kept in the clear: once, at the start. */

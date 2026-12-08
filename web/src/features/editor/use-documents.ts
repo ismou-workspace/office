@@ -1,4 +1,6 @@
+import { entityQueryKeys } from '@ismou-workspace/app-react';
 import type { HandleTarget } from '@ismou-workspace/contracts';
+import { DRIVE_ITEM_TYPE_ID } from '@ismou-workspace/drive-contracts';
 import { EDITOR_SESSION_RENEWAL_MS } from '@ismou-workspace/office-contracts';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
@@ -6,15 +8,29 @@ import { openDocument, renewSession } from '../../api/documents.api';
 
 /*
  * Opening starts a session at the server: one request per page, never sent again by itself (a
- * refocus, a remount), only when asked.
+ * refocus, a remount, the file changing: the Document Server keeps the editor up to date, and a
+ * new session would remount it), only when asked.
  */
 const ONCE = {
-  staleTime: Number.POSITIVE_INFINITY,
+  staleTime: 'static',
   gcTime: Number.POSITIVE_INFINITY,
   retry: false,
-  refetchOnWindowFocus: false,
-  refetchOnReconnect: false,
 } as const;
+
+/** The query opening a file: the file's, a `drive.item` (its live updates leave it be). */
+export const openedDocumentQueryKey = (
+  { providerId, ownerId, id, via }: HandleTarget,
+  referrer: string | null,
+) =>
+  [
+    ...entityQueryKeys.lists(DRIVE_ITEM_TYPE_ID),
+    'open',
+    providerId,
+    ownerId,
+    id,
+    via,
+    referrer,
+  ] as const;
 
 /** The longest referrer Office's API takes. */
 const MAX_REFERRER_LENGTH = 2048;
@@ -37,7 +53,7 @@ export function pageReferrer(): string | null {
 export function useOpenedDocument(target: HandleTarget, referrer: string | null) {
   const { providerId, ownerId, id, via } = target;
   return useQuery({
-    queryKey: ['office', 'open', providerId, ownerId, id, via, referrer],
+    queryKey: openedDocumentQueryKey(target, referrer),
     queryFn: ({ signal }) => openDocument({ providerId, ownerId, id, via, referrer }, signal),
     ...ONCE,
   });

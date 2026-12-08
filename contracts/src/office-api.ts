@@ -1,4 +1,4 @@
-import { EntityIdSchema, WebUrlSchema } from '@ismou-workspace/contracts';
+import { EntityIdSchema, type LiveTopic, WebUrlSchema } from '@ismou-workspace/contracts';
 import { z } from 'zod';
 
 /* Contract between the Office web client and its API. */
@@ -35,6 +35,15 @@ export const OFFICE_API_PATHS = {
    */
   documentServerSettings: '/api/settings/document-server',
 } as const;
+
+/**
+ * The topics of the app's own data (live updates): its server reports them when that data
+ * changes, and they root the query keys of that data in its web client.
+ */
+export const OFFICE_TOPICS = {
+  /** The Document Server Office uses (`DocumentServerSettings`), the same for every account. */
+  documentServer: 'document-server',
+} as const satisfies Record<string, LiveTopic>;
 
 /** Prefix of the paths only the Document Server calls: exempt from CSRF, its JWT required. */
 export const DOCUMENT_SERVER_PATH_PREFIX = '/api/document-server/';

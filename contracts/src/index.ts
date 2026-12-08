@@ -14,6 +14,7 @@ export {
   type EditorMode,
   kindIconPath,
   OFFICE_API_PATHS,
+  OFFICE_TOPICS,
   type OfficeEditor,
   OfficeEditorSchema,
 } from './office-api';

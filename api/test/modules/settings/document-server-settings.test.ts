@@ -1,6 +1,8 @@
+import { LiveTopicSchema } from '@ismou-workspace/contracts';
 import {
   type DocumentServerSettings,
   OFFICE_API_PATHS,
+  OFFICE_TOPICS,
   type OfficeEditor,
 } from '@ismou-workspace/office-contracts';
 import { describe, expect, it } from 'vitest';
@@ -127,5 +129,55 @@ describe("Office's document server", () => {
       (await call(member, 'PUT', { url: DOCUMENT_SERVER_URL, secret: NEW_SECRET })).status,
     ).toBe(403);
     expect((await call(member, 'DELETE')).status).toBe(403);
+  });
+});
+
+describe('live updates of the document server', () => {
+  /** What every page showing the settings hears: the topic, for every account. */
+  const DOCUMENT_SERVER_CHANGED = {
+    kind: 'topic',
+    accountId: null,
+    topic: OFFICE_TOPICS.documentServer,
+  };
+
+  it('are topics an app may report', () => {
+    for (const topic of Object.values(OFFICE_TOPICS)) {
+      expect(LiveTopicSchema.parse(topic)).toBe(topic);
+    }
+  });
+
+  it('reports the document server set or removed, for every account', async () => {
+    const { test, administrator, call } = setup();
+    await test.core.clearChanges();
+
+    await call(administrator, 'PUT', { url: DOCUMENT_SERVER_URL, secret: SECRET });
+    expect(await test.core.changes()).toEqual([DOCUMENT_SERVER_CHANGED]);
+    await test.core.clearChanges();
+
+    await call(administrator, 'DELETE');
+    expect(await test.core.changes()).toEqual([DOCUMENT_SERVER_CHANGED]);
+    await test.core.clearChanges();
+
+    // None to remove: nothing changed.
+    await call(administrator, 'DELETE');
+    expect(await test.core.changes()).toEqual([]);
+  });
+
+  it('reports the document server the environment sets at the start, and only then', async () => {
+    const seeded = setup({ documentServer: true });
+    expect(await seeded.test.core.changes()).toEqual([DOCUMENT_SERVER_CHANGED]);
+
+    const unset = setup();
+    expect(await unset.test.core.changes()).toEqual([]);
+  });
+
+  it('reports nothing it refused', async () => {
+    const { test, administrator, call } = setup();
+    await test.core.clearChanges();
+    const member = await call(test.signedIn(), 'PUT', { url: DOCUMENT_SERVER_URL, secret: SECRET });
+    expect(member.status).toBe(403);
+    const secretless = await call(administrator, 'PUT', { url: DOCUMENT_SERVER_URL });
+    expect(secretless.status).toBe(400);
+    expect(await test.core.changes()).toEqual([]);
   });
 });

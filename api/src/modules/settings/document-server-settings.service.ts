@@ -1,6 +1,8 @@
-import type {
-  DocumentServerInputSchema,
-  DocumentServerSettings,
+import type { CoreChangesClient } from '@ismou-workspace/app-server';
+import {
+  type DocumentServerInputSchema,
+  type DocumentServerSettings,
+  OFFICE_TOPICS,
 } from '@ismou-workspace/office-contracts';
 import { HTTPException } from 'hono/http-exception';
 import type { z } from 'zod';
@@ -31,6 +33,11 @@ export interface DocumentServerSettingsServiceOptions {
   settings: DocumentServerSettingRepository;
   /** Office's public URL: where the Document Server reaches it unless told otherwise. */
   officeUrl: string;
+  /**
+   * Reports to the core that the Document Server changed (the `document-server` topic, for every
+   * account: administrators' pages show it), for live updates (fire and forget).
+   */
+  changes?: Pick<CoreChangesClient, 'topic'>;
 }
 
 /**
@@ -40,7 +47,11 @@ export interface DocumentServerSettingsServiceOptions {
 export function createDocumentServerSettingsService({
   settings: repository,
   officeUrl,
+  changes,
 }: DocumentServerSettingsServiceOptions) {
+  /** The Document Server changed: the settings pages showing it read it again. */
+  const changed = () => void changes?.topic(null, OFFICE_TOPICS.documentServer);
+
   const toConfig = (record: DocumentServerRecord): DocumentServerConfig => ({
     publicUrl: record.url,
     internalUrl: record.internalUrl ?? record.url,
@@ -92,12 +103,13 @@ export function createDocumentServerSettingsService({
         updatedBy,
         updatedAt: new Date(),
       });
+      changed();
       return settings();
     },
 
     /** Forgets the Document Server: nothing opens until another is set. */
     clear() {
-      repository.delete();
+      if (repository.delete()) changed();
     },
 
     /**
@@ -107,6 +119,7 @@ export function createDocumentServerSettingsService({
     seed(initial: DocumentServerSeed | undefined) {
       if (!initial || repository.find()) return;
       repository.replace({ ...initial, updatedBy: 'environment', updatedAt: new Date() });
+      changed();
     },
   };
 }
