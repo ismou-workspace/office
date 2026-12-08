@@ -4,10 +4,11 @@
   "description": "Documents, spreadsheets and presentations, edited in the browser.",
   "version": "0.7.3",
   "icon": "icon.svg",
-  "format": 2,
+  "format": 3,
+  "platform": "0.8.0",
   "runtime": 1,
   "bundle": {
-    "url": "https://github.com/ismou-workspace/office/releases/download/v0.7.2/ismou-office-0.7.2.tar.gz",
-    "sha256": "df8dcaecd03b85303e41a8b1671616b1b7f3776d7cc84005c428c1d136686118"
+    "url": "https://github.com/ismou-workspace/office/releases/download/v0.7.3/ismou-office-0.7.3.tar.gz",
+    "sha256": "1ef02f4dfe4d947ab5182844f24bc1665d12c5c715cdaf4838e90f598b0b4e31"
   }
 }
