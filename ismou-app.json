@@ -8,7 +8,7 @@
   "platform": "0.8.2",
   "runtime": 1,
   "bundle": {
-    "url": "https://github.com/ismou-workspace/office/releases/download/v0.7.6/ismou-office-0.7.6.tar.gz",
-    "sha256": "65c9241646852d6c45d0462cdf1baf35e7c24a537b0b6ff2c1224f08cbcb60ec"
+    "url": "https://github.com/ismou-workspace/office/releases/download/v0.7.7/ismou-office-0.7.7.tar.gz",
+    "sha256": "da806812e69622761708284e7f09a9e32aedaee69532ac780483d75ff9d2f04d"
   }
 }
