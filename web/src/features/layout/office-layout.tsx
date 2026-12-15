@@ -1,7 +1,7 @@
 import { AppAccountMenu, useAppSession, useLauncherApps } from '@ismou-workspace/app-react';
 import { AppFrame, AppIcon, SidebarNav, SidebarNavItem } from '@ismou-workspace/ui';
 import { FileTextIcon, GearSixIcon } from '@phosphor-icons/react';
-import { Link, Outlet, useMatch } from 'react-router';
+import { Link, Outlet, useLocation, useMatch, useNavigationType } from 'react-router';
 import { OFFICE_WEB_PATHS } from '../../app.paths';
 import { useMessages } from '../../translations';
 
@@ -11,6 +11,9 @@ export function OfficeLayout() {
   const { administrator } = useAppSession();
   const apps = useLauncherApps();
   const inSettings = useMatch(OFFICE_WEB_PATHS.settings) !== null;
+  // A page entered by a link comes from the right, one reached by the history's back from the left.
+  const { pathname } = useLocation();
+  const navigation = useNavigationType();
   return (
     <AppFrame
       appIcon={<AppIcon brand="office" />}
@@ -21,15 +24,21 @@ export function OfficeLayout() {
           <SidebarNavItem asChild active={!inSettings} icon={<FileTextIcon />}>
             <Link to={OFFICE_WEB_PATHS.home}>{t.home}</Link>
           </SidebarNavItem>
-          {administrator && (
+        </SidebarNav>
+      }
+      sidebarFooter={
+        administrator && (
+          <SidebarNav label={t.navigation}>
             <SidebarNavItem asChild active={inSettings} icon={<GearSixIcon />}>
               <Link to={OFFICE_WEB_PATHS.settings}>{t.settings}</Link>
             </SidebarNavItem>
-          )}
-        </SidebarNav>
+          </SidebarNav>
+        )
       }
       apps={apps}
       account={<AppAccountMenu />}
+      pageKey={pathname}
+      pageDirection={navigation === 'POP' ? 'back' : 'forward'}
     >
       <Outlet />
     </AppFrame>
