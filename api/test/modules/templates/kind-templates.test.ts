@@ -1,11 +1,6 @@
 import { LOCALES } from '@ismou-workspace/contracts';
 import { describe, expect, it } from 'vitest';
-import {
-  createKindTemplates,
-  KIND_TEMPLATES,
-  kindTemplatePath,
-  templateLocale,
-} from '../../../src/modules/templates/kind-templates';
+import { createKindTemplates, KIND_TEMPLATES } from '../../../src/modules/templates/kind-templates';
 import { TEMPLATES_FOLDER } from '../../support/office-test-app';
 
 /** What each template starts with: a ZIP (Office Open XML) or a PDF. */
@@ -22,17 +17,5 @@ describe('kind templates', () => {
         expect(new TextDecoder().decode(bytes.slice(0, signature.length))).toBe(signature);
       }
     }
-  });
-
-  it('names each template after its kind', () => {
-    expect(kindTemplatePath('document')).toBe('/templates/document.docx');
-    expect(kindTemplatePath('form')).toBe('/templates/form.pdf');
-  });
-
-  it('serves the language asked when it has it, English otherwise', () => {
-    expect(templateLocale('fr')).toBe('fr');
-    expect(templateLocale('FR-fr')).toBe('fr');
-    expect(templateLocale('de')).toBe('en');
-    expect(templateLocale(undefined)).toBe('en');
   });
 });

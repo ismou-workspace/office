@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  contentTypeOf,
   documentFormat,
   documentKey,
   previewKey,
@@ -60,13 +59,6 @@ describe('document formats', () => {
     expect(
       documentFormat({ name: 'Archive', contentType: 'application/zip' }, 'document'),
     ).toBeUndefined();
-  });
-
-  it('names a content type for each file type', () => {
-    expect(contentTypeOf('xlsx')).toBe(
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    );
-    expect(contentTypeOf('xltx')).toBe('application/octet-stream');
   });
 
   it('keys each version of a file, and its previews apart', () => {

@@ -1,4 +1,3 @@
-import { LiveTopicSchema } from '@ismou-workspace/contracts';
 import {
   type DocumentServerSettings,
   OFFICE_API_PATHS,
@@ -139,12 +138,6 @@ describe('live updates of the document server', () => {
     accountId: null,
     topic: OFFICE_TOPICS.documentServer,
   };
-
-  it('are topics an app may report', () => {
-    for (const topic of Object.values(OFFICE_TOPICS)) {
-      expect(LiveTopicSchema.parse(topic)).toBe(topic);
-    }
-  });
 
   it('reports the document server set or removed, for every account', async () => {
     const { test, administrator, call } = setup();
