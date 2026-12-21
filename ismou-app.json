@@ -5,10 +5,10 @@
   "version": "0.8.4",
   "icon": "icon.svg",
   "format": 3,
-  "platform": "0.9.0",
+  "platform": "0.9.3",
   "runtime": 1,
   "bundle": {
-    "url": "https://github.com/ismou-workspace/office/releases/download/v0.8.3/ismou-office-0.8.3.tar.gz",
-    "sha256": "4e0870aad2d1ec11ec584b7ab01ea29a99fc1e3728ae69c45ff47d04af2a5d4c"
+    "url": "https://github.com/ismou-workspace/office/releases/download/v0.8.4/ismou-office-0.8.4.tar.gz",
+    "sha256": "4da817ae86839097290f76e69b113cd3b43251caa7713b96c602932ca5448724"
   }
 }
