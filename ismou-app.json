@@ -3,5 +3,12 @@
   "name": "Office",
   "description": "Documents, spreadsheets and presentations, edited in the browser.",
   "version": "1.0.0",
-  "icon": "icon.svg"
+  "icon": "icon.svg",
+  "format": 1,
+  "platform": "1.0.0",
+  "runtime": 1,
+  "bundle": {
+    "url": "https://github.com/ismou-workspace/office/releases/download/v1.0.0/ismou-office-1.0.0.tar.gz",
+    "sha256": "d97ac0fe0c77bf130de8e8721005ad2f458c2bb0b2ac5308e6ffa5aaecfa9b9d"
+  }
 }
