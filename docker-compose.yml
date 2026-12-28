@@ -1,0 +1,23 @@
+# Services the apps need in development, beside `pnpm dev`: `docker compose up -d documentserver`.
+services:
+  # The ONLYOFFICE Document Server Office edits files with (http://localhost:8080). Its secret is
+  # Office's ONLYOFFICE_JWT_SECRET (apps/office/api/.env.development): development only.
+  documentserver:
+    image: onlyoffice/documentserver:10.0.0
+    ports:
+      - "8080:80"
+    environment:
+      JWT_ENABLED: "true"
+      JWT_SECRET: ismou-development-document-server-secret
+      # It reads files from, and saves them to, Office on the host: a private address.
+      ALLOW_PRIVATE_IP_ADDRESS: "true"
+    # Docker Desktop and Rancher Desktop name the host `host.docker.internal` themselves (mapping
+    # it to `host-gateway` there points at their VM instead). On a Linux Docker Engine, add:
+    # extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes:
+      - documentserver-data:/var/www/onlyoffice/Data
+      - documentserver-cache:/var/lib/onlyoffice
+
+volumes:
+  documentserver-data:
+  documentserver-cache:

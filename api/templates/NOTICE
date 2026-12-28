@@ -1,0 +1,11 @@
+Blank templates of new documents (en/*, fr/*)
+
+Copied unchanged from ONLYOFFICE document-templates, commit
+0a52fb76fa53fddf7d70da28878537cde3d29421:
+https://github.com/ONLYOFFICE/document-templates/tree/master/new
+(en from new/en-US, fr from new/fr-FR), renamed after their kind: new.docx is document.docx,
+new.xlsx spreadsheet.xlsx, new.pptx presentation.pptx, and new.pdf (a blank fillable PDF form)
+form.pdf.
+
+Copyright Ascensio System SIA, licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
