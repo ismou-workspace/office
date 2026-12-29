@@ -12,6 +12,7 @@ import { documentFormat, OPENED_KINDS } from '../../../src/modules/documents/doc
 import {
   ADA,
   CALLBACK_URL,
+  CORE_URL,
   createOfficeTestApp,
   DOCUMENT_SERVER_URL,
   driveItem,
@@ -39,6 +40,7 @@ interface EditorConfig {
     user: { id: string; name: string };
     customization: {
       uiTheme: string;
+      goback?: { url: string; blank: boolean };
     };
   };
   token: string;
@@ -241,7 +243,7 @@ describe('opening a file', () => {
     ).toBe(403);
   });
 
-  it('shows the light, compact editor, without logo nor way back of its own', async () => {
+  it('shows the light, compact editor, without logo, and with its way back to the core', async () => {
     const test = createOfficeTestApp();
 
     const { editor } = await open(test);
@@ -251,6 +253,7 @@ describe('opening a file', () => {
       compactHeader: true,
       about: false,
       feedback: false,
+      goback: { url: CORE_URL, blank: false },
     });
   });
 
@@ -266,6 +269,19 @@ describe('opening a file', () => {
     test.state.entityUrl = null;
     expect(await backOf({ ...REPORT, referrer: null })).toBeNull();
     expect(await backOf(REPORT)).toBeNull();
+  });
+
+  it('gives the editor the same way back as the page, the core when there is none', async () => {
+    const test = createOfficeTestApp();
+    const referrer = 'http://localhost:4200/folders/projects';
+    const gobackOf = async (opening: object) =>
+      configOf((await open(test, opening)).editor).editorConfig.customization.goback?.url;
+
+    expect(await gobackOf({ ...REPORT, referrer })).toBe(referrer);
+    test.state.entityUrl = 'http://localhost:4200/items/report';
+    expect(await gobackOf({ ...REPORT, referrer })).toBe(test.state.entityUrl);
+    test.state.entityUrl = null;
+    expect(await gobackOf(REPORT)).toBe(CORE_URL);
   });
 
   it('takes web pages only to lead back to', async () => {

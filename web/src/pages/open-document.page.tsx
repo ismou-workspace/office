@@ -17,6 +17,7 @@ import { usePhone } from '../features/editor/use-phone';
 import { useFileProvider } from '../features/editor/use-provider';
 import { DocumentHeader } from '../features/header/document-header';
 import { useBack } from '../features/header/use-back';
+import { useDocumentAsk } from '../features/header/use-document-ask';
 import { useMessages } from '../translations';
 
 /** `open`: another app sends someone here to see, or edit, one of its files. */
@@ -26,12 +27,14 @@ export function OpenDocumentPage() {
   return target ? <OpenedFile target={target} /> : <Missing target={null} />;
 }
 
-/** The header over what fills the rest of the window. */
+/** The head of the opening and failure states, over what they say; the window's own colour. */
 function Frame({ header, children }: { header: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div data-screen className="grid h-dvh grid-rows-[auto_minmax(0,1fr)] bg-white">
+    <div data-screen className="flex h-dvh flex-col bg-mist">
       {header}
-      {children}
+      <div className="grid min-h-0 flex-1 content-start justify-items-center gap-2 overflow-auto px-14 pt-2 pb-7 phone:px-2">
+        {children}
+      </div>
     </div>
   );
 }
@@ -73,11 +76,13 @@ function OpenedFile({ target }: { target: HandleTarget }) {
     >
       <div
         role="status"
-        className="grid content-center justify-items-center gap-2 px-7 text-center"
+        className="grid justify-items-center gap-2 px-7 py-18 text-center text-grey"
       >
         <Spinner />
-        <b className="text-balance font-medium text-title">{t.states.openingTitle(name)}</b>
-        <p className="text-grey">{t.states.openingText}</p>
+        <b className="text-balance font-medium text-ink text-title">
+          {t.states.openingTitle(name)}
+        </b>
+        <p>{t.states.openingText}</p>
       </div>
     </Frame>
   );
@@ -141,7 +146,6 @@ function Failure({ target, reason, name, kind, onRetry }: FailureProps) {
       }
     >
       <Empty
-        className="self-center"
         title={said.title}
         action={
           <Button variant="ink" onClick={said.action.onAct}>
@@ -169,64 +173,47 @@ function DocumentTab({ name, kind }: OfficeEditor['document']) {
 function Editor({ target, editor }: { target: HandleTarget; editor: OfficeEditor }) {
   const t = useMessages();
   const phone = usePhone();
-  const back = useBack(editor.document.backUrl);
   const { surfaceRef, state } = useDocEditor(editor, phone);
   const [unrenewed, setUnrenewed] = useState(false);
   useSessionRenewal(editor.sessionId, () => setUnrenewed(true));
+  useDocumentAsk(target, editor.document.name);
 
   const { document: file } = editor;
-  const line =
-    state.lost || unrenewed
-      ? t.header.notSaved
-      : state.load === 'loading'
-        ? t.header.opening
-        : state.load === 'failed'
-          ? t.appName
-          : file.mode === 'view'
-            ? t.header.viewOnly
-            : state.saving
-              ? t.header.saving
-              : t.header.saved;
-
   return (
-    <Frame
-      header={
-        <DocumentHeader
-          target={target}
-          name={file.name}
-          kind={file.kind}
-          line={line}
-          onBack={back}
-        />
-      }
-    >
+    <div data-screen className="relative h-dvh bg-white">
       <DocumentTab {...file} />
-      <div className="relative min-h-0">
-        <div ref={surfaceRef} className="size-full" />
-        {state.load === 'loading' && (
-          <div
-            role="status"
-            className="absolute inset-0 grid content-center justify-items-center gap-2 bg-white text-center"
-          >
-            <Spinner />
-            <b className="font-medium text-title">{t.states.openingTitle(file.name)}</b>
-            <p className="text-grey">{t.states.openingText}</p>
-          </div>
-        )}
-        {state.load === 'failed' && (
-          <Empty
-            className="absolute inset-0 content-center bg-white"
-            title={t.states.notRespondingTitle}
-            action={
-              <Button variant="ink" onClick={() => window.location.reload()}>
-                {t.common.retry}
-              </Button>
-            }
-          >
-            {t.states.notRespondingText}
-          </Empty>
-        )}
-      </div>
-    </Frame>
+      <div ref={surfaceRef} className="size-full" />
+      {(state.lost || unrenewed) && (
+        <p
+          role="status"
+          className="absolute inset-x-0 top-0 bg-butter-soft px-4 py-2 text-center text-small"
+        >
+          {t.header.notSaved}
+        </p>
+      )}
+      {state.load === 'loading' && (
+        <div
+          role="status"
+          className="absolute inset-0 grid content-center justify-items-center gap-2 bg-white text-center"
+        >
+          <Spinner />
+          <b className="font-medium text-title">{t.states.openingTitle(file.name)}</b>
+          <p className="text-grey">{t.states.openingText}</p>
+        </div>
+      )}
+      {state.load === 'failed' && (
+        <Empty
+          className="absolute inset-0 content-center bg-white"
+          title={t.states.notRespondingTitle}
+          action={
+            <Button variant="ink" onClick={() => window.location.reload()}>
+              {t.common.retry}
+            </Button>
+          }
+        >
+          {t.states.notRespondingText}
+        </Empty>
+      )}
+    </div>
   );
 }

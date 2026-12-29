@@ -140,8 +140,6 @@ const failure = (reason: OpeningFailure) => ({
   file: { name: 'Report.docx', kind: 'document' },
 });
 
-const line = () => screen.getByText(/…$|Saved|View only|Not saved/, { selector: '[role=status]' });
-
 afterEach(() => {
   vi.useRealTimers();
   delete window.DocsAPI;
@@ -179,34 +177,24 @@ describe('what didn’t open', () => {
   });
 });
 
-describe('the line under the name', () => {
+describe('the open document', () => {
   const events = (editors: ReturnType<typeof stubDocsApi>) => editors[0]?.config.events as Events;
 
-  it('follows the editor, and takes it down on leaving', async () => {
+  it('is the editor alone: no head, no save line', async () => {
     const editors = stubDocsApi();
     renderOffice();
-    await screen.findByRole('heading', { name: 'Report.docx' });
-    expect(line().textContent).toBe('Opening…');
     await vi.waitFor(() => expect(editors).toHaveLength(1));
     act(() => events(editors).onAppReady());
-    expect(line().textContent).toBe('Saved automatically');
-    act(() => events(editors).onDocumentStateChange({ data: true }));
-    expect(line().textContent).toBe('Saving…');
-    act(() => events(editors).onError());
-    expect(line().textContent).toBe('Not saved: the connection was lost');
+    expect(screen.queryByRole('heading')).toBeNull();
+    expect(screen.queryByText('Saved automatically')).toBeNull();
   });
 
-  it('says a document is only viewed', async () => {
+  it('says it is not saved when the connection is lost', async () => {
     const editors = stubDocsApi();
-    renderOffice({
-      opening: {
-        status: 'opened',
-        editor: { ...EDITOR, document: { ...EDITOR.document, mode: 'view' } },
-      },
-    });
+    renderOffice();
     await vi.waitFor(() => expect(editors).toHaveLength(1));
-    act(() => events(editors).onAppReady());
-    expect(line().textContent).toBe('View only');
+    act(() => events(editors).onError());
+    expect(screen.getByText('Not saved: the connection was lost')).toBeDefined();
   });
 
   it('says it is not saved when the session can’t be renewed', async () => {
@@ -215,7 +203,9 @@ describe('the line under the name', () => {
     renderOffice({ renewal: 403 });
     await vi.waitFor(() => expect(editors).toHaveLength(1));
     await act(() => vi.advanceTimersByTimeAsync(EDITOR_SESSION_RENEWAL_MS));
-    await vi.waitFor(() => expect(line().textContent).toBe('Not saved: the connection was lost'));
+    await vi.waitFor(() =>
+      expect(screen.getByText('Not saved: the connection was lost')).toBeDefined(),
+    );
   });
 });
 
@@ -232,9 +222,11 @@ describe('back', () => {
 describe('the home page', () => {
   it('says what Office opens and leads where files are', async () => {
     renderOffice({ path: '/' });
-    expect(await screen.findByText(/It doesn’t store any files itself/)).toBeDefined();
+    expect(
+      await screen.findByText(/such as Drive\. It doesn’t store any files itself/),
+    ).toBeDefined();
     expect(await screen.findByRole('button', { name: 'Go to Drive' })).toBeDefined();
     expect(screen.getByText('docx, odt, rtf, txt')).toBeDefined();
-    expect(screen.getByText('md, vsdx, odg, and older doc, xls, and ppt files')).toBeDefined();
+    expect(screen.getByText('md, vsdx, odg, and older doc, xls and ppt files')).toBeDefined();
   });
 });

@@ -1,6 +1,5 @@
 import { AppAccount, AppBar, usePageContext } from '@ismou-workspace/app-react';
 import { SUPPORTED_FILES } from '@ismou-workspace/office-contracts';
-import { useLocale } from '@ismou-workspace/translations/react';
 import { AppPage, Button, GroupTitle, List, Row, Words } from '@ismou-workspace/ui';
 import type { Kind } from '@ismou-workspace/ui/brand/kind-icons';
 import { navigateToUrl } from '@ismou-workspace/web-kit';
@@ -9,10 +8,15 @@ import { useMessages } from '../translations';
 
 const OLDER = ['doc', 'xls', 'ppt'] as const;
 
+/** `a, b and c`: the last two joined by the word, as the page's own sentences join them. */
+const joinWithAnd = (items: readonly string[], and: string) => {
+  const last = items.at(-1) ?? '';
+  return items.length > 1 ? `${items.slice(0, -1).join(', ')} ${and} ${last}` : last;
+};
+
 /** Office has no page of its own: other apps open their files here. */
 export function HomePage() {
   const t = useMessages();
-  const locale = useLocale();
   const provider = useFileProvider();
   usePageContext({
     title: t.appName,
@@ -36,7 +40,7 @@ export function HomePage() {
     id: 'viewOnly',
     kind: 'markdown',
     title: t.home.viewOnly,
-    types: t.home.viewOnlyDetail(others.join(', '), new Intl.ListFormat(locale).format(older)),
+    types: t.home.viewOnlyDetail(others.join(', '), joinWithAnd(older, t.home.and)),
   });
 
   return (
@@ -51,10 +55,10 @@ export function HomePage() {
       account={<AppAccount />}
       bar={<AppBar />}
     >
-      <div className="mx-auto grid max-w-160 justify-items-start gap-4">
+      <div className="mx-auto grid max-w-140 justify-items-start">
         <p className="text-reading">{t.home.text}</p>
         {provider && (
-          <Button variant="white" onClick={() => navigateToUrl(provider.url)}>
+          <Button className="mt-7" variant="white" onClick={() => navigateToUrl(provider.url)}>
             {t.states.goTo(provider.name)}
           </Button>
         )}

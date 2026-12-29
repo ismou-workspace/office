@@ -99,6 +99,7 @@ export function createOfficeApp({
     documentServer,
     usableDocumentServer: settingsService.usable,
     documentServerConfig: settingsService.config,
+    coreUrl: config.coreUrl,
     logger: logger ?? createSilentLogger(),
   });
 

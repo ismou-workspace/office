@@ -72,14 +72,17 @@ const REGIONS: Readonly<Record<Locale, string>> = { en: 'en-US', fr: 'fr-FR' };
  * How the editor looks (`editorConfig.customization`, api.onlyoffice.com/docs/docs-api/usage-api/
  * config/editor/customization/customization-standard-branding): its default light theme
  * (`theme-white` in ONLYOFFICE Docs 10), compact, without its own about and feedback entries.
- * The way back is the page's, not the editor's.
+ * Its way back (`goback`, the editor's own button) leads to `way`: where the file is shown, else
+ * where the person came from, else the core.
  */
-const EDITOR_CUSTOMIZATION = {
-  uiTheme: 'default-light',
-  compactHeader: true,
-  about: false,
-  feedback: false,
-} as const;
+const editorCustomization = (way: string) =>
+  ({
+    uiTheme: 'default-light',
+    compactHeader: true,
+    about: false,
+    feedback: false,
+    goback: { url: way, blank: false },
+  }) as const;
 
 /** The core's refusals of a file that the page explains. */
 const UNREADABLE: Readonly<Record<number, OpeningFailure>> = {
@@ -108,6 +111,8 @@ export interface DocumentServiceOptions {
   usableDocumentServer: () => DocumentServerConfig | undefined;
   /** The same, refusing the request when there is none. */
   documentServerConfig: () => DocumentServerConfig;
+  /** The core's address: the way back of an editor that has neither a provider's page nor a referrer. */
+  coreUrl: string;
   logger: Logger;
   now?: () => Date;
 }
@@ -151,6 +156,7 @@ export function createDocumentService({
   documentServer,
   usableDocumentServer,
   documentServerConfig,
+  coreUrl,
   logger,
   now = () => new Date(),
 }: DocumentServiceOptions) {
@@ -249,6 +255,7 @@ export function createDocumentService({
         at,
       );
       const { locale } = session.preferences;
+      const way = entity.url ?? opening.referrer ?? coreUrl;
       const config = await documentServer.signConfig({
         type: 'desktop',
         width: '100%',
@@ -274,7 +281,7 @@ export function createDocumentService({
           region: REGIONS[locale],
           callbackUrl: sessionUrl(OFFICE_API_PATHS.sessionCallback, officeSession.id),
           user: { id: session.account.id, name: session.account.name },
-          customization: EDITOR_CUSTOMIZATION,
+          customization: editorCustomization(way),
         },
       });
       return {

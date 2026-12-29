@@ -4,7 +4,7 @@ import type { OfficeMessages } from './en';
 export const fr: Translation<OfficeMessages> = {
   appName: 'Office',
   home: {
-    text: 'Office ouvre vos documents, feuilles de calcul et présentations depuis les applications où ils sont rangés. Il ne garde aucun fichier.',
+    text: 'Office ouvre vos documents, feuilles de calcul et présentations depuis les applications où ils sont rangés, comme Drive. Il ne garde aucun fichier.',
     supported: 'Fichiers pris en charge',
     documents: 'Documents',
     spreadsheets: 'Feuilles de calcul',
@@ -16,12 +16,7 @@ export const fr: Translation<OfficeMessages> = {
   },
   header: {
     opening: 'Ouverture…',
-    saving: 'Enregistrement…',
-    saved: 'Enregistré automatiquement',
-    viewOnly: 'Lecture seule',
     notSaved: 'Non enregistré : la connexion a été perdue',
-    ask: 'Demander à Artemis',
-    readsSaved: 'Artemis lit la dernière version enregistrée.',
   },
   states: {
     openingTitle: (name: string | undefined) =>

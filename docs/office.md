@@ -35,7 +35,7 @@ The icons are served at `/icons/<kind>.svg` (public, cross-origin, revalidated o
 
 ## The web client
 
-No bar but on the home page. The header of a document: back (the previous page when it is of the same site, else `backUrl`, else the core), the file's name and how it stands ("Opening…", "Saving…" while `onDocumentStateChange` says changes are on their way, "Saved automatically", "View only", "Not saved: the connection was lost" after `onError` or a refused renewal), its kind's icon, and an Artemis button. Artemis, or Ctrl J outside the editor's frame, opens the core's bar with the file attached: she reads it as last saved, and can't write in an open document. Escape belongs to the editor. The browser tab takes the document's name and its kind's icon (`/icons/<kind>.svg`).
+No bar but on the home page. The opening and failure states have a head: back (the previous page when it is of the same site, else `backUrl`, else the core), the file's name and how it stands ("Opening…"), and its kind's icon. An open document is the editor alone, at the full height of the window: its way back is the editor's own (`goback`, see below). Only when a change can't be saved ("Not saved: the connection was lost", after `onError` or a refused renewal) a line at its top says so. Artemis, or Ctrl J, opens the core's bar with the file attached: she reads it as last saved, and can't write in an open document. Escape belongs to the editor. The browser tab takes the document's name and its kind's icon (`/icons/<kind>.svg`).
 
 Every reason a file didn't open has its own words and button: try again, download, go to where files are (the first consented provider of `drive.item` the core names: Office knows none), or the settings in the core (`/settings/admin/services/office` for an administrator, `/settings/apps/office` when the account refused access). The home page (`/`) says what Office does, leads there, and lists `SUPPORTED_FILES`.
 
@@ -55,7 +55,7 @@ A failure the page explains is a `200` with `status: "failed"`, its `reason`, an
 
 ### The editor's look
 
-`editorConfig.customization` ([customization](https://api.onlyoffice.com/docs/docs-api/usage-api/config/editor/customization/customization-standard-branding/)) sets the editor's default light theme (`uiTheme: "default-light"`; a theme the person picked in the editor still wins), a compact header (`compactHeader`), and no About nor Feedback entries. It sets no logo and no way back (`goback`): the way back belongs to the page.
+`editorConfig.customization` ([customization](https://api.onlyoffice.com/docs/docs-api/usage-api/config/editor/customization/customization-standard-branding/)) sets the editor's default light theme (`uiTheme: "default-light"`; a theme the person picked in the editor still wins), a compact header (`compactHeader`), and no About nor Feedback entries. It sets no logo. Its way back (`goback`, the editor's own button, in the same window) is the document's `backUrl`, else the core's address (`CORE_URL`).
 
 ## The Document Server's calls
 

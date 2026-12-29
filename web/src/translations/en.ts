@@ -5,7 +5,7 @@
 export const en = {
   appName: 'Office',
   home: {
-    text: 'Office opens your documents, spreadsheets and presentations from the apps where they’re stored. It doesn’t store any files itself.',
+    text: 'Office opens your documents, spreadsheets and presentations from the apps where they’re stored, such as Drive. It doesn’t store any files itself.',
     supported: 'Supported files',
     documents: 'Documents',
     spreadsheets: 'Spreadsheets',
@@ -17,12 +17,7 @@ export const en = {
   },
   header: {
     opening: 'Opening…',
-    saving: 'Saving…',
-    saved: 'Saved automatically',
-    viewOnly: 'View only',
     notSaved: 'Not saved: the connection was lost',
-    ask: 'Ask Artemis',
-    readsSaved: 'Artemis reads the last saved version.',
   },
   states: {
     openingTitle: (name: string | undefined) => (name ? `Opening “${name}”` : 'Opening the file'),
