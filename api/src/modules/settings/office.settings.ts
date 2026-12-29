@@ -309,7 +309,7 @@ export function createOfficeSettings({
       const words = WORDS[locale];
       const stored = documentServer.stored();
       return {
-        summary: stored ? stored.url.slice(0, 200) : words.notSetUp,
+        summary: stored ? words.inPlace : words.notSetUp,
         ...(!documentServer.usable() && {
           attention: { tone: 'warning' as const, label: words.toSetUp },
         }),
