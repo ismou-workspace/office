@@ -90,7 +90,7 @@ describe("Office's settings", () => {
     const shown = textsOf(await page(test));
     expect(shown).toContain(`Ends in ${SECRET.slice(-4)}`);
     expect(shown).not.toContain(SECRET);
-    expect((await overview(test)).summary).toBe(DOCUMENT_SERVER_URL);
+    expect((await overview(test)).summary).toBe('In place');
     expect((await open(test)).status).toBe('opened');
   });
 
@@ -148,7 +148,7 @@ describe("Office's settings", () => {
 
   it('starts with the server the environment names', async () => {
     const test = createOfficeTestApp();
-    expect((await overview(test)).summary).toBe(DOCUMENT_SERVER_URL);
+    expect((await overview(test)).summary).toBe('In place');
   });
 
   it('answers administration tokens only', async () => {
